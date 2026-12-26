@@ -10,7 +10,7 @@ test('wie open taken heeft krijgt bericht, wie klaar is niet, dood adres verdwij
   await db.doc('groups/G/days/klaar_3').set({ tasks: Object.fromEntries(L.TASKS.map(t => [t.k, e])) });
   await db.doc('groups/G/days/open_3').set({ tasks: { workout: e, food: { done: false, failed: true, at: e.at }, alcohol: e, photo: e } });
   const got = []; const n = await run({ db, now, send: async (s, m, ttl) => { if (s.endpoint === 'dood') throw { statusCode: 410 }; got.push([s.endpoint, JSON.parse(m), ttl]); } });
-  a.deepEqual(n, { sent: 1, gone: 1, failed: 0 }); a.equal(got[0][0], 'open'); a.equal(got[0][1].title, 'Dag 3: nog 2 te gaan.'); a.equal(got[0][1].body, 'Water en lezen. Nog 2 uur om op tijd te loggen.'); a.ok(got[0][2] <= 8640);
+  a.deepEqual(n, { sent: 1, gone: 1, failed: 0 }); a.equal(got[0][0], 'open'); a.equal(got[0][1].title, 'Day 3: 2 to go.'); a.equal(got[0][1].body, 'Water and reading. 2 hours left to log on time.'); a.ok(got[0][2] <= 8640);
   a.equal((await db.doc('users/dood/push/p').get()).exists, false);
-  a.equal(message({ bounds: b }, {}, b[0] - 1), null); a.equal(message({ bounds: b }, {}, b[0] + 1).title, 'Dag 1: lock in.');
+  a.equal(message({ bounds: b }, {}, b[0] - 1), null); a.equal(message({ bounds: b }, {}, b[0] + 1).title, 'Day 1: lock in.');
 });

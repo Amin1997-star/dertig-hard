@@ -4,11 +4,11 @@ const L = (() => {
   const PTS = { ok: 10, late: 5, miss: -10 };
   const TASKS = [
     { k: 'workout', name: 'Workout' },
-    { k: 'food', name: 'Gezond eten' },
-    { k: 'alcohol', name: 'Geen alcohol' },
+    { k: 'food', name: 'Healthy eating' },
+    { k: 'alcohol', name: 'No alcohol' },
     { k: 'water', name: 'Water' },
-    { k: 'read', name: 'Lezen' },
-    { k: 'photo', name: 'Voortgangsfoto' },
+    { k: 'read', name: 'Reading' },
+    { k: 'photo', name: 'Progress photo' },
   ];
   const GOALS = { minutes: 60, water: 3800, pages: 10 };
 
@@ -24,18 +24,18 @@ const L = (() => {
   // Wat ontbreekt er nog? Lege tekst = gehaald.
   function missing(k, d, goals) {
     d = d || {};
-    if (k === 'workout') return !d.type ? 'Kies wat je hebt gedaan' : !(d.minutes >= goals.minutes) ? `Minimaal ${goals.minutes} minuten nodig` : '';
+    if (k === 'workout') return !d.type ? 'Choose what you did' : !(d.minutes >= goals.minutes) ? `At least ${goals.minutes} minutes needed` : '';
     if (k === 'food') {
-      if (d.no) return 'Vandaag niet gehaald';
-      return d.cheat && d.upf ? '' : 'Vink beide checks af';
+      if (d.no) return 'Not done today';
+      return d.cheat && d.upf ? '' : 'Tick both boxes';
     }
-    if (k === 'alcohol') return d.none === true ? '' : d.none === false ? 'Vandaag niet gehaald' : 'Beantwoord de vraag';
-    if (k === 'water') return (d.ml || 0) >= goals.water ? '' : `Nog ${litre(goals.water - (d.ml || 0))} te gaan`;
-    if (k === 'read') return !(d.pages >= goals.pages) ? `Minimaal ${goals.pages} pagina's nodig` : '';
-    return d.has ? '' : 'Voeg een foto toe';
+    if (k === 'alcohol') return d.none === true ? '' : d.none === false ? 'Not done today' : 'Answer the question';
+    if (k === 'water') return (d.ml || 0) >= goals.water ? '' : `${litre(goals.water - (d.ml || 0))} to go`;
+    if (k === 'read') return !(d.pages >= goals.pages) ? `At least ${goals.pages} pages needed` : '';
+    return d.has ? '' : 'Add a photo';
   }
   const failed = (k, d) => !!d && ((k === 'food' && d.no === true) || (k === 'alcohol' && d.none === false));
-  const litre = ml => (ml / 1000).toLocaleString('nl-NL', { maximumFractionDigits: 2 }) + ' l';
+  const litre = ml => (ml / 1000).toLocaleString('en-GB', { maximumFractionDigits: 2 }) + ' L';
 
   // ok | late | miss | open (vandaag, kan nog) | '' (toekomst)
   function status(g, e, day, now) {
@@ -70,17 +70,17 @@ const L = (() => {
     const over = today > DAYS;
     let level = fails ? 'fail' : gaps ? 'gap' : n.late ? 'pass' : 'win';
     const label = {
-      win: over ? 'Winnaar' : 'Kan nog winnen',
-      pass: over ? 'Geslaagd' : 'Kan nog slagen',
-      gap: `Nog ${gaps} in te halen`,
-      fail: over ? 'Niet geslaagd' : 'Kan niet meer slagen',
+      win: over ? 'Winner' : 'Can still win',
+      pass: over ? 'Passed' : 'Can still pass',
+      gap: `${gaps} to catch up`,
+      fail: over ? 'Not passed' : 'Can no longer pass',
     }[level];
     return { points, ...n, gaps, fails, streak, level, label, tot };
   }
   // ---------- Oefeningen: vorige keer en records ----------
   const norm = n => (n || '').trim().toLowerCase().replace(/\s+/g, ' ');
   const real = x => (x.sets || []).filter(q => q.reps > 0);
-  const nl = n => String(n).replace('.', ',');
+  const nl = n => String(n);
   const exOn = (days, d) => (days?.[d]?.workout?.data?.ex || []).filter(x => norm(x.name) && real(x).length);
   // Zwaarste set; zonder gewicht de meeste herhalingen.
   function top(sets) {
@@ -111,7 +111,7 @@ const L = (() => {
   function setsText(sets) {
     const kgs = new Set(sets.map(q => +q.kg || 0)), r = sets.map(q => q.reps);
     if (kgs.size > 1) return sets.map(q => q.kg ? `${q.reps} × ${nl(q.kg)} kg` : q.reps).join(', ');
-    const kg = [...kgs][0]; return (new Set(r).size === 1 ? `${r.length} × ${r[0]}` : r.join(', ')) + (kg ? ` met ${nl(kg)} kg` : '');
+    const kg = [...kgs][0]; return (new Set(r).size === 1 ? `${r.length} × ${r[0]}` : r.join(', ')) + (kg ? ` at ${nl(kg)} kg` : '');
   }
   return { norm, history, records, load, setsText, DAYS, PTS, TASKS, GOALS, bounds, dayOf, closed, missing, failed, litre, status, locked, summary };
 })();

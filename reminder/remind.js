@@ -2,15 +2,15 @@
 // De logs van een openbare repo zijn openbaar: print hier nooit namen, codes of taken.
 const L = require('../logic.js');
 const cap = s => s[0].toUpperCase() + s.slice(1);
-const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' en ' + a.at(-1);
+const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1);
 
 function message(group, tasks, now) {
   const day = L.dayOf(group, now); if (day < 1 || day > L.DAYS) return null;
   const open = L.TASKS.filter(t => L.status(group, tasks[t.k], day, now) === 'open');
   if (!open.length) return null;
   const left = Math.floor((group.bounds[day] - now) / 36e5);
-  return { title: open.length === 6 ? `Dag ${day}: lock in.` : `Dag ${day}: nog ${open.length} te gaan.`,
-    body: `${cap(list(open.map(t => t.name.toLowerCase())))}. ${left >= 1 ? `Nog ${left} uur om op tijd te loggen.` : 'Log voor middernacht.'}` };
+  return { title: open.length === 6 ? `Day ${day}: lock in.` : `Day ${day}: ${open.length} to go.`,
+    body: `${cap(list(open.map(t => t.name.toLowerCase())))}. ${left >= 1 ? `${left} ${left === 1 ? 'hour' : 'hours'} left to log on time.` : 'Log before midnight.'}` };
 }
 async function run({ db, send, now = Date.now() }) {
   const n = { sent: 0, gone: 0, failed: 0 };

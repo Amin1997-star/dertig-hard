@@ -49,7 +49,7 @@ window.makeFirebaseStore = cfg => {
       onAuthStateChanged(auth, u => {
         userOff?.(); trainOff?.(); stop(); gid = null;
         if (!u) { s = { loading: false, me: null }; return emit(); }
-        s = { loading: true, me: { uid: u.uid, name: u.displayName || pendingName || 'Ik', email: u.email }, groups: [], members: [], days: {}, feed: [], routines: [] };
+        s = { loading: true, me: { uid: u.uid, name: u.displayName || pendingName || 'Me', email: u.email }, groups: [], members: [], days: {}, feed: [], routines: [] };
         trainOff = onSnapshot(collection(db, 'users', u.uid, 'routines'), q => { s.routines = q.docs.map(d => ({ ...d.data(), id: d.id })).sort((a, b) => a.name.localeCompare(b.name)); emit(); }, fail);
         userOff = onSnapshot(doc(db, 'users', u.uid), d => {
           const x = d.data() || {};
