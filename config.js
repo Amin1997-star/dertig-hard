@@ -9,4 +9,4 @@ window.FIREBASE_CONFIG = {
   "appId": "1:480901903445:web:ca917f3f4e232acaf9d0dc"
 };
 // Publieke sleutel voor pushmeldingen (VAPID). Leeg = meldingen staan uit in de app.
-window.PUSH_KEY = '';
+window.PUSH_KEY = 'BOu9jd4biRrPdNVWsNwQx8xMJAxjDFTr-fgvkS0mtQm0G2xplc5t6Re3AYFSZq2-DaZ5iv2cql7nAzZUlYnq0S8';
