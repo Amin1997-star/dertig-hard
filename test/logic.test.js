@@ -1,0 +1,20 @@
+const test = require('node:test'), a = require('node:assert'), L = require('../logic.js');
+const g = { bounds: L.bounds(2027, 2, 10), goals: L.GOALS }, H = 36e5;
+const full = (lateDays = []) => { const o = {}; for (let d = 1; d <= 30; d++) { o[d] = {}; for (const { k } of L.TASKS) o[d][k] = { done: true, failed: false, at: lateDays.includes(d) ? g.bounds[d] + 1 : g.bounds[d] - 1 }; } return o; };
+const end = g.bounds[30] + 25 * H;
+test('alles op tijd wint met 1800', () => { const s = L.summary(g, full(), end); a.equal(s.points, 1800); a.equal(s.label, 'Winnaar'); a.equal(s.streak, 30); });
+test('een dag te laat slaagt, wint niet', () => { const s = L.summary(g, full([4]), end); a.equal(s.points, 1770); a.equal(s.label, 'Geslaagd'); });
+test('iets gemist slaagt niet', () => { const x = full(); delete x[7].read; const s = L.summary(g, x, end); a.equal(s.points, 1780); a.equal(s.label, 'Niet geslaagd'); });
+test('gat is in te halen tot 24 uur na dag 30', () => { const x = full(); delete x[7].read; a.equal(L.summary(g, x, g.bounds[30] + H).level, 'gap'); });
+test('vandaag open kost nog niets', () => { const s = L.summary(g, {}, g.bounds[0] + H); a.equal(s.points, 0); a.equal(s.level, 'win'); });
+test('exact middernacht is te laat', () => { a.equal(L.status(g, { done: true, at: g.bounds[1] }, 1, end), 'late'); });
+test('op slot na middernacht', () => { const e = { done: true, at: g.bounds[0] + 1 }; a.equal(L.locked(g, e, 1, g.bounds[0] + H), false); a.equal(L.locked(g, e, 1, g.bounds[1]), true); a.equal(L.locked(g, { done: false, at: 1 }, 1, g.bounds[1]), false); });
+test('vorige keer en records', () => {
+  const w = (name, ...s) => ({ workout: { data: { ex: [{ name, sets: s.map(([reps, kg]) => ({ reps, kg })) }] } } });
+  const days = { 1: w('Squat', [8, 100]), 3: w(' squat ', [8, 80], [8, 80], [8, 80]), 4: w('Pull-up', [6, null]), 5: w('Squat', [5, 120]) }, h = L.history(days, 5);
+  a.equal(L.setsText(h.squat.sets), '3 × 8 met 80 kg'); a.equal(h.squat.best.kg, 100); a.equal(h.squat.best.day, 1);
+  const R = (name, ...s) => L.records([{ name, sets: s.map(([reps, kg]) => ({ reps, kg })) }], h);
+  a.equal(R('SQUAT', [1, 102.5])[0].kg, 102.5); a.equal(R('Squat', [12, 100]).length, 0); a.equal(R('Squat', [null, 200]).length, 0); a.equal(R('Nieuw', [8, 50]).length, 0); a.equal(R('Pull-up', [7, null])[0].reps, 7);
+  a.equal(L.setsText([{ reps: 8, kg: 82.5 }, { reps: 6, kg: 85 }]), '8 × 82,5 kg, 6 × 85 kg');
+});
+test('taakregels', () => { const m = (k, d) => L.missing(k, d, L.GOALS); a.ok(m('workout', { type: 'Kracht', minutes: 59 })); a.equal(m('workout', { type: 'Kracht', minutes: 60 }), ''); a.ok(m('food', { cheat: true, upf: false })); a.equal(m('food', { cheat: true, upf: true }), ''); a.equal(L.failed('food', { cheat: true, upf: false }), false); a.equal(L.failed('food', { no: true }), true); a.ok(m('water', { ml: 3750 })); });

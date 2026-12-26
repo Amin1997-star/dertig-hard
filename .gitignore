@@ -1,0 +1,11 @@
+node_modules
+*.log
+
+# Geheime sleutels horen nooit in de repo
+*service-account*.json
+*serviceaccount*.json
+*firebase-adminsdk*.json
+*vapid*
+.env*
+.DS_Store
+.firebase/
